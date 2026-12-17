@@ -27,7 +27,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get update && sudo apt-get install -y libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libxdamage1 libxrandr2 libxss1 libxcomposite1 libxcursor1 libxfixes3 libxi6 libxtst6 libnss3 libcups2 libdrm2 libxkbcommon0 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 ffmpeg python3.12 python3.12-venv python3.12-dev
+          sudo apt-get update && sudo apt-get install -y software-properties-common && sudo add-apt-repository -y ppa:deadsnakes/ppa && sudo apt-get update && sudo apt-get install -y libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libxdamage1 libxrandr2 libxss1 libxcomposite1 libxcursor1 libxfixes3 libxi6 libxtst6 libnss3 libcups2 libdrm2 libxkbcommon0 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 ffmpeg python3.12 python3.12-venv python3.12-dev
 
       - name: Install Node dependencies
         working-directory: engine
