@@ -42,7 +42,12 @@ jobs:
         run: |
           python3.12 -m venv .venv
           .venv/bin/pip install --no-cache-dir kokoro-onnx espeakng-loader sherpa-onnx numpy soundfile
-          bash setup.sh --voice || (mkdir -p models && cd models && wget -q https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx && wget -q https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin)
+          bash setup.sh \-\-voice
+          mkdir -p models
+          cd models
+          wget -q https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          wget -q https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          cd ../..
 
       - name: Generate voiceover (Kokoro TTS)
         working-directory: engine
