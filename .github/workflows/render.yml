@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: cycling-day/engine/package-lock.json
+          cache-dependency-path: engine/package-lock.json
 
       - name: Install system dependencies
         run: |
