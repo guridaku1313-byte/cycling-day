@@ -30,40 +30,40 @@ jobs:
           sudo apt-get install -y libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libxdamage1 libxrandr2 libxss1 libxcomposite1 libxcursor1 libxfixes3 libxi6 libxtst6 libnss3 libcups2 libdrm2 libxkbcommon0 libgbm1 libasound2 libpango-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 ffmpeg python3 python3-pip python3-venv
 
       - name: Install Node dependencies
-        working-directory: cycling-day/engine
+        working-directory: engine
         run: npm ci
 
       - name: Install Playwright Chromium
-        working-directory: cycling-day/engine
+        working-directory: engine
         run: npx playwright install chromium
 
       - name: Setup Python voice environment
-        working-directory: cycling-day/kit
+        working-directory: kit
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --no-cache-dir kokoro-onnx espeakng-loader sherpa-onnx numpy soundfile
           bash setup.sh --voice
 
       - name: Generate voiceover (Kokoro TTS)
-        working-directory: cycling-day/engine
+        working-directory: engine
         run: |
           ../kit/.venv/bin/python ../stick-figure/engine/tools/tts_kokoro.py am_michael 1.12
           cp audio/vo_kokoro.wav audio/vo.wav
           ffmpeg -y -i audio/vo.wav -c:a aac -b:a 128k audio/vo.m4a
 
       - name: Generate word timings + captions
-        working-directory: cycling-day/engine
+        working-directory: engine
         run: |
           ../kit/.venv/bin/python ../kit/words.py audio/vo.wav script.json
           ../kit/.venv/bin/python captions.py audio/vo.words.json > captions_output.txt
           cat captions_output.txt
 
       - name: Render video frames
-        working-directory: cycling-day/engine
+        working-directory: engine
         run: node render.mjs video silent.mp4 30
 
       - name: Mux audio + scale to 1080x1920
-        working-directory: cycling-day/engine
+        working-directory: engine
         run: |
           ffmpeg -y -i silent.mp4 -i audio/vo.wav -map 0:v -map 1:a \
             -vf scale=1080:1920:flags=lanczos \
@@ -75,5 +75,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cycling-day.mp4
-          path: cycling-day/engine/cycling-day.mp4
+          path: engine/cycling-day.mp4
           retention-days: 30
