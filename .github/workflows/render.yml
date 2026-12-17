@@ -53,6 +53,8 @@ jobs:
           ls -la
           test -f kokoro-v1.0.onnx && echo "kokoro-v1.0.onnx OK" || echo "kokoro-v1.0.onnx MISSING"
           test -f voices-v1.0.bin && echo "voices-v1.0.bin OK" || echo "voices-v1.0.bin MISSING"
+          test -f kokoro-v1.0.onnx && echo "kokoro-v1.0.onnx OK" || echo "kokoro-v1.0.onnx MISSING"
+          test -f voices-v1.0.bin && echo "voices-v1.0.bin OK" || echo "voices-v1.0.bin MISSING"
 
       - name: Generate voiceover (Kokoro TTS)
         working-directory: engine
