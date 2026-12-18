@@ -54,12 +54,13 @@ jobs:
       - name: Fix ES module imports
         working-directory: engine
         run: |
-          sed -i "s|from 'three'|from 'three/build/three.module.js'|g" src/main.js
-          sed -i "s|from 'three/addons/|from 'three/examples/jsm/|g" src/main.js
-          sed -i "s|from 'three'|from 'three/build/three.module.js'|g" render.mjs
-          sed -i "s|from 'three/addons/|from 'three/examples/jsm/|g" render.mjs
-          find src -name '*.js' -exec sed -i "s|from 'three'|from 'three/build/three.module.js'|g" {} \;
-          find src -name '*.js' -exec sed -i "s|from 'three/addons/|from 'three/examples/jsm/|g" {} \;
+          # Fix three.js imports to use proper relative paths
+          sed -i "s|from 'three'|from './node_modules/three/build/three.module.js'|g" src/main.js
+          sed -i "s|from 'three/addons/|from './node_modules/three/examples/jsm/|g" src/main.js
+          sed -i "s|from 'three'|from './node_modules/three/build/three.module.js'|g" render.mjs
+          sed -i "s|from 'three/addons/|from './node_modules/three/examples/jsm/|g" render.mjs
+          find src -name '*.js' -exec sed -i "s|from 'three'|from '../node_modules/three/build/three.module.js'|g" {} \;
+          find src -name '*.js' -exec sed -i "s|from 'three/addons/|from '../node_modules/three/examples/jsm/|g" {} \;
 
       - name: Install Node dependencies
         working-directory: engine
