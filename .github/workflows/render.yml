@@ -40,6 +40,7 @@ jobs:
       - name: Generate silent audio placeholder
         working-directory: engine
         run: |
+          mkdir -p audio
           # Create 32.5 seconds of silence
           ffmpeg -f lavfi -i anullsrc=r=44100:cl=stereo -t 32.5 -c:a aac -b:a 128k audio/vo.m4a
           cp audio/vo.m4a audio/vo.wav 2>/dev/null || true
