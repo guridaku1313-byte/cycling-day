@@ -54,14 +54,12 @@ jobs:
       - name: Fix ES module imports
         working-directory: engine
         run: |
-          # Fix three.js imports to use proper paths
-          sed -i \"s/from 'three'/from 'three\/build\/three.module.js'/g\" src/main.js
-          sed -i \"s/from 'three\/addons\//from 'three\/examples\/jsm\//g\" src/main.js
-          sed -i \"s/from 'three'/from 'three\/build\/three.module.js'/g\" render.mjs
-          sed -i \"s/from 'three\/addons\//from 'three\/examples\/jsm\//g\" render.mjs
-          # Also fix any other files
-          find src -name '*.js' -exec sed -i \"s/from 'three'/from 'three\\/build\\/three.module.js'/g\" {} \;
-          find src -name '*.js' -exec sed -i \"s/from 'three\\/addons\\//from 'three\\/examples\\/jsm\\//g\" {} \;
+          sed -i "s|from 'three'|from 'three/build/three.module.js'|g" src/main.js
+          sed -i "s|from 'three/addons/|from 'three/examples/jsm/|g" src/main.js
+          sed -i "s|from 'three'|from 'three/build/three.module.js'|g" render.mjs
+          sed -i "s|from 'three/addons/|from 'three/examples/jsm/|g" render.mjs
+          find src -name '*.js' -exec sed -i "s|from 'three'|from 'three/build/three.module.js'|g" {} \;
+          find src -name '*.js' -exec sed -i "s|from 'three/addons/|from 'three/examples/jsm/|g" {} \;
 
       - name: Install Node dependencies
         working-directory: engine
@@ -83,7 +81,7 @@ jobs:
         run: |
           ../kit/.venv/bin/python ../kit/words.py audio/vo.wav script.json 2>/dev/null || true
           ../kit/.venv/bin/python captions.py audio/vo.words.json > captions_output.txt 2>/dev/null || true
-          cat captions_output.txt 2>/dev/null || echo \"Captions generated from script\"
+          cat captions_output.txt 2>/dev/null || echo "Captions generated from script"
 
       - name: Render video frames
         working-directory: engine
