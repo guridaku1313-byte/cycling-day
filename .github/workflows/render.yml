@@ -31,9 +31,7 @@ jobs:
 
       - name: Install Node dependencies
         working-directory: engine
-        run: |
-          npm ci
-          ls -la node_modules/three 2>/dev/null && echo 'three OK' || echo 'three MISSING'
+        run: npm ci
 
       - name: Install Playwright Chromium
         working-directory: engine
@@ -53,11 +51,43 @@ jobs:
           ../kit/.venv/bin/python captions.py audio/vo.words.json > captions_output.txt 2>/dev/null || true
           cat captions_output.txt 2>/dev/null || echo "Captions generated from script"
 
-      - name: Render video frames
+      - name: Fix ES module imports
         working-directory: engine
         run: |
-          ls -la node_modules/three/package.json 2>/dev/null && echo 'three verified' || echo 'three not found'
-          node --experimental-specifier-resolution=node render.mjs video silent.mp4 30
+          # Fix three.js imports to use proper paths
+          sed -i \"s/from 'three'/from 'three\/build\/three.module.js'/g\" src/main.js
+          sed -i \"s/from 'three\/addons\//from 'three\/examples\/jsm\//g\" src/main.js
+          sed -i \"s/from 'three'/from 'three\/build\/three.module.js'/g\" render.mjs
+          sed -i \"s/from 'three\/addons\//from 'three\/examples\/jsm\//g\" render.mjs
+          # Also fix any other files
+          find src -name '*.js' -exec sed -i \"s/from 'three'/from 'three\\/build\\/three.module.js'/g\" {} \;
+          find src -name '*.js' -exec sed -i \"s/from 'three\\/addons\\//from 'three\\/examples\\/jsm\\//g\" {} \;
+
+      - name: Install Node dependencies
+        working-directory: engine
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: engine
+        run: npx playwright install chromium
+
+      - name: Generate silent audio placeholder
+        working-directory: engine
+        run: |
+          mkdir -p audio
+          ffmpeg -f lavfi -i anullsrc=r=44100:cl=stereo -t 32.5 -c:a aac -b:a 128k audio/vo.m4a
+          cp audio/vo.m4a audio/vo.wav 2>/dev/null || true
+
+      - name: Generate captions from script
+        working-directory: engine
+        run: |
+          ../kit/.venv/bin/python ../kit/words.py audio/vo.wav script.json 2>/dev/null || true
+          ../kit/.venv/bin/python captions.py audio/vo.words.json > captions_output.txt 2>/dev/null || true
+          cat captions_output.txt 2>/dev/null || echo \"Captions generated from script\"
+
+      - name: Render video frames
+        working-directory: engine
+        run: node --experimental-specifier-resolution=node render.mjs video silent.mp4 30
 
       - name: Scale to 1080x1920 (no audio mux)
         working-directory: engine
