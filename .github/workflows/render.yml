@@ -41,23 +41,27 @@ jobs:
         working-directory: kit
         run: |
           python3.12 -m venv .venv
-          .venv/bin/pip install --no-cache-dir kokoro-onnx espeakng-loader sherpa-onnx numpy soundfile
+          .venv/bin/pip install --no-cache-dir kokoro-onnx espeakng-loader sherpa-onnx numpy soundfile huggingface_hub
 
-      - name: Download model files
+      - name: Download model files from Hugging Face
         working-directory: kit
         run: |
-          pwd
-          mkdir -p models
-          cd models
-          pwd
-          wget --show-progress -O kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
-          wget --show-progress -O voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
-          sync
-          ls -la
-          test -f kokoro-v1.0.onnx && echo "kokoro-v1.0.onnx OK" || echo "kokoro-v1.0.onnx MISSING"
-          test -f voices-v1.0.bin && echo "voices-v1.0.bin OK" || echo "voices-v1.0.bin MISSING"
-          # Verify absolute path
-          ls -la /home/runner/work/cycling-day/cycling-day/kit/models/
+          .venv/bin/python -c "
+          from huggingface_hub import hf_hub_download
+          import os
+          os.makedirs('models', exist_ok=True)
+          print('Downloading kokoro-v1.0.onnx...')
+          hf_hub_download(repo_id='thewh1teagle/kokoro-onnx', filename='kokoro-v1.0.onnx', local_dir='models')
+          print('Downloading voices-v1.0.bin...')
+          hf_hub_download(repo_id='thewh1teagle/kokoro-onnx', filename='voices-v1.0.bin', local_dir='models')
+          import os
+          for f in ['kokoro-v1.0.onnx', 'voices-v1.0.bin']:
+              path = os.path.join('models', f)
+              if os.path.exists(f):
+                  print(f'{f} OK ({os.path.getsize(path)} bytes)')
+              else:
+                  print(f'{f} MISSING')
+          "
 
       - name: Generate voiceover (Kokoro TTS)
         working-directory: engine
