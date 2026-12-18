@@ -31,7 +31,9 @@ jobs:
 
       - name: Install Node dependencies
         working-directory: engine
-        run: npm ci
+        run: |
+          npm ci
+          ls -la node_modules/three 2>/dev/null && echo 'three OK' || echo 'three MISSING'
 
       - name: Install Playwright Chromium
         working-directory: engine
@@ -41,7 +43,6 @@ jobs:
         working-directory: engine
         run: |
           mkdir -p audio
-          # Create 32.5 seconds of silence
           ffmpeg -f lavfi -i anullsrc=r=44100:cl=stereo -t 32.5 -c:a aac -b:a 128k audio/vo.m4a
           cp audio/vo.m4a audio/vo.wav 2>/dev/null || true
 
@@ -54,7 +55,9 @@ jobs:
 
       - name: Render video frames
         working-directory: engine
-        run: node render.mjs video silent.mp4 30
+        run: |
+          ls -la node_modules/three/package.json 2>/dev/null && echo 'three verified' || echo 'three not found'
+          node --experimental-specifier-resolution=node render.mjs video silent.mp4 30
 
       - name: Scale to 1080x1920 (no audio mux)
         working-directory: engine
