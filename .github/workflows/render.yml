@@ -46,6 +46,20 @@ jobs:
       - name: Download model files
         working-directory: kit
         run: |
+          pwd
+          mkdir -p models
+          cd models
+          pwd
+          wget --show-progress -O kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          wget --show-progress -O voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          sync
+          ls -la
+          test -f kokoro-v1.0.onnx && echo "kokoro-v1.0.onnx OK" || echo "kokoro-v1.0.onnx MISSING"
+          test -f voices-v1.0.bin && echo "voices-v1.0.bin OK" || echo "voices-v1.0.bin MISSING"
+          # Verify absolute path
+          ls -la /home/runner/work/cycling-day/cycling-day/kit/models/
+        working-directory: kit
+        run: |
           mkdir -p models
           cd models
           wget --show-progress https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
